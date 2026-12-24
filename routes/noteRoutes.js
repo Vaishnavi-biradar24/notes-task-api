@@ -1,9 +1,19 @@
 const express = require('express');
 const router = express.Router();
 const Note = require('../models/note');
+const { validationResult } = require('express-validator');
+const noteValidation = require('../middleware/noteValidation');
 
 // Create Note
-router.post('/', async (req, res) => {
+router.post('/', noteValidation, async (req, res) => {
+    const errors = validationResult(req);
+
+    if (!errors.isEmpty()) {
+        return res.status(400).json({
+            errors: errors.array()
+        });
+    }
+
     try {
         const note = await Note.create(req.body);
         res.status(201).json(note);
@@ -23,21 +33,32 @@ router.get('/', async (req, res) => {
 });
 
 // Update Note
-router.put('/:id', async (req, res) => {
+router.put('/:id', noteValidation, async (req, res) => {
+    const errors = validationResult(req);
+
+    if (!errors.isEmpty()) {
+        return res.status(400).json({
+            errors: errors.array()
+        });
+    }
+
     try {
         const note = await Note.findByIdAndUpdate(
             req.params.id,
             req.body,
             { new: true, runValidators: true }
         );
+
         if (!note) {
             return res.status(404).json({ message: 'Note not found' });
         }
+
         res.status(200).json(note);
     } catch (error) {
         res.status(500).json({ message: error.message });
     }
 });
+
 
 // Delete Note
 router.delete('/:id', async (req, res) => {
