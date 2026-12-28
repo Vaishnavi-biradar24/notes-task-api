@@ -24,7 +24,7 @@ The main purpose of this project is to manage notes through API requests. Users 
 
 5. Start the server:
 
-   `node server.js`
+   `npm start`
 
 ## API Endpoints
 
@@ -38,6 +38,13 @@ The server runs at: `http://localhost:3000`
 | PUT | `/api/notes/:id` | Updates an existing note |
 | DELETE | `/api/notes/:id` | Deletes a note |
 
+### Note Fields
+
+Each note contains the following fields:
+
+- `title` – Required note title.
+- `description` – Required note description.
+
 ### Filtering, Sorting and Pagination
 
 The notes list can also be accessed in different ways:
@@ -47,6 +54,8 @@ The notes list can also be accessed in different ways:
 - `order` – Sorts in ascending (`asc`) or descending (`desc`) order.
 - `page` – Selects which page of results to view.
 - `limit` – Sets how many notes should be shown on one page.
+
+By default, the API displays 10 notes per page, starting from page 1.
 
 Example:
 
@@ -69,3 +78,4 @@ Example:
 - Search notes using their titles.
 - Sort notes by title or description.
 - Display notes using pagination.
+- Postman collection included for testing API endpoints.
