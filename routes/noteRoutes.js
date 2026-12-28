@@ -44,9 +44,16 @@ router.get('/', async (req, res, next) => {
             ? req.query.sortBy
             : 'title';
 
-        const notes = await Note.find(query).sort({
-            [sortBy]: sortOrder
-        });
+        // Pagination
+        const page = Math.max(parseInt(req.query.page) || 1, 1);
+        const limit = Math.max(parseInt(req.query.limit) || 10, 1);
+
+        const skip = (page - 1) * limit;
+
+        const notes = await Note.find(query)
+            .sort({ [sortBy]: sortOrder })
+            .skip(skip)
+            .limit(limit);
 
         res.status(200).json(notes);
     }
