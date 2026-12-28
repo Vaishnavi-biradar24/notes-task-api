@@ -25,9 +25,31 @@ router.post('/', noteValidation, async (req, res, next) => {    const errors = v
 // Get All Notes
 router.get('/', async (req, res, next) => {
     try {
-        const notes = await Note.find();
+        let query = {};
+
+        // Filter notes by title
+        if (req.query.title) {
+            query.title = {
+                $regex: req.query.title,
+                $options: 'i'
+            };
+        }
+
+        // Sort notes
+        const sortOrder = req.query.order === 'desc' ? -1 : 1;
+
+        const allowedSortFields = ['title', 'description'];
+
+        const sortBy = allowedSortFields.includes(req.query.sortBy)
+            ? req.query.sortBy
+            : 'title';
+
+        const notes = await Note.find(query).sort({
+            [sortBy]: sortOrder
+        });
+
         res.status(200).json(notes);
-    } 
+    }
     catch (error) {
         next(error);
     }
